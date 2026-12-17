@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AniStream - Nonton Anime Legal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #0b0e14; color: #f1f5f9; padding-bottom: 40px; }
+    header { background: #131822; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; position: sticky; top: 0; z-index: 10; }
+    .logo { font-size: 1.4rem; font-weight: bold; color: #38bdf8; }
+    .search-box { display: flex; gap: 8px; flex: 1; max-width: 400px; }
+    input { flex: 1; padding: 8px 12px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: white; }
+    button { padding: 8px 14px; border-radius: 6px; border: none; background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
+    .container { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
+    .player-section { background: #131822; border-radius: 12px; padding: 16px; margin-bottom: 24px; border: 1px solid #1e293b; }
+    .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; background: #000; }
+    .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+    .video-info { margin-top: 12px; }
+    .video-info h2 { font-size: 1.2rem; color: #38bdf8; }
+    .video-info p { font-size: 0.9rem; color: #94a3b8; margin-top: 4px; line-height: 1.4; }
+    .section-title { font-size: 1.1rem; margin-bottom: 14px; border-left: 4px solid #38bdf8; padding-left: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+    .card { background: #131822; border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform 0.2s; border: 1px solid #1e293b; }
+    .card:hover { transform: translateY(-4px); border-color: #38bdf8; }
+    .card img { width: 100%; height: 210px; object-fit: cover; display: block; }
+    .card-body { padding: 10px; }
+    .card-title { font-size: 0.9rem; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-meta { font-size: 0.75rem; color: #38bdf8; margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">AniStream</div>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Cari judul anime...">
+    <button onclick="searchAnime()">Cari</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="player-section">
+    <div class="video-wrapper">
+      <iframe id="videoPlayer" src="https://youtube.com" allowfullscreen></iframe>
+    </div>
+    <div class="video-info">
+      <h2 id="animeTitle">Playlist Anime Resmi (Muse Indonesia)</h2>
+      <p id="animeSynopsis">Klik salah satu anime di bawah untuk melihat sinopsis dan memutar trailer atau video yang tersedia. Kamu juga bisa mengganti link embed YouTube dengan episode resmi pilihanmu.</p>
+    </div>
+  </div>
+
+  <div class="section-title" id="listTitle">Anime Populer Saat Ini</div>
+  <div class="grid" id="animeGrid">Memuat daftar anime...</div>
+</div>
+
+<script>
+  const grid = document.getElementById('animeGrid');
+  const player = document.getElementById('videoPlayer');
+  const titleEl = document.getElementById('animeTitle');
+  const synopsisEl = document.getElementById('animeSynopsis');
+  const listTitle = document.getElementById('listTitle');
+
+  async function fetchAnime(url) {
+    grid.innerHTML = 'Memuat data...';
+    try {
+      const res = await fetch(url);
+      const json = await res.json();
+      renderAnime(json.data);
+    } catch (e) {
+      grid.innerHTML = 'Gagal memuat data. Coba muat ulang halaman.';
+    }
+  }
+
+  function renderAnime(list) {
+    grid.innerHTML = '';
+    list.forEach(anime => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${anime.images.jpg.image_url}" alt="${anime.title}">
+        <div class="card-body">
+          <div class="card-title">${anime.title}</div>
+          <div class="card-meta">⭐ ${anime.score || 'N/A'} • ${anime.type || 'TV'}</div>
+        </div>
+      `;
+      card.onclick = () => selectAnime(anime);
+      grid.appendChild(card);
+    });
+  }
+
+  function selectAnime(anime) {
+    titleEl.textContent = anime.title;
+    synopsisEl.textContent = anime.synopsis || 'Sinopsis tidak tersedia.';
+    if (anime.trailer && anime.trailer.embed_url) {
+      player.src = anime.trailer.embed_url;
+    } else {
+      alert('Video trailer tidak tersedia untuk judul ini. Kamu bisa menambahkan link embed YouTube secara manual di kode.');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function searchAnime() {
+    const query = document.getElementById('searchInput').value.trim();
+    if (!query) return;
+    listTitle.textContent = `Hasil Pencarian: "${query}"`;
+    fetchAnime(`https://jikan.moe{encodeURIComponent(query)}&limit=16`);
+  }
+
+  document.getElementById('searchInput').addEventListener('keypress', e => {
+    if (e.key === 'Enter') searchAnime();
+  });
+
+  fetchAnime('https://jikan.moe');
+</script>
+
+</body>
+  </html>
+      

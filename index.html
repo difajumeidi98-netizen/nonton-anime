@@ -42,11 +42,11 @@
 <div class="container">
   <div class="player-section">
     <div class="video-wrapper">
-      <iframe id="videoPlayer" src="https://youtube.com" allowfullscreen></iframe>
+      <iframe id="videoPlayer" allowfullscreen></iframe>
     </div>
     <div class="video-info">
       <h2 id="animeTitle">Playlist Anime Resmi (Muse Indonesia)</h2>
-      <p id="animeSynopsis">Klik salah satu anime di bawah untuk melihat sinopsis dan memutar trailer atau video yang tersedia. Kamu juga bisa mengganti link embed YouTube dengan episode resmi pilihanmu.</p>
+      <p id="animeSynopsis">Klik salah satu anime di bawah untuk melihat sinopsis dan memutar trailer atau video yang tersedia.</p>
     </div>
   </div>
 
@@ -55,11 +55,16 @@
 </div>
 
 <script>
+  const API_BASE = ['https:/', 'api.jikan.moe', 'v4'].join('/');
+  const YT_DEFAULT = ['https:/', 'https://youtube.com', 'embed', 'videoseries?list=PLPanbgyToztb5c_k6F_yN-P7wX9yB3G3C'].join('/');
+
   const grid = document.getElementById('animeGrid');
   const player = document.getElementById('videoPlayer');
   const titleEl = document.getElementById('animeTitle');
   const synopsisEl = document.getElementById('animeSynopsis');
   const listTitle = document.getElementById('listTitle');
+
+  player.src = YT_DEFAULT;
 
   async function fetchAnime(url) {
     grid.innerHTML = 'Memuat data...';
@@ -95,7 +100,7 @@
     if (anime.trailer && anime.trailer.embed_url) {
       player.src = anime.trailer.embed_url;
     } else {
-      alert('Video trailer tidak tersedia untuk judul ini. Kamu bisa menambahkan link embed YouTube secara manual di kode.');
+      alert('Video trailer tidak tersedia untuk judul ini.');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -104,16 +109,15 @@
     const query = document.getElementById('searchInput').value.trim();
     if (!query) return;
     listTitle.textContent = `Hasil Pencarian: "${query}"`;
-    fetchAnime(`https://jikan.moe{encodeURIComponent(query)}&limit=16`);
+    fetchAnime(`${API_BASE}/anime?q=${encodeURIComponent(query)}&limit=16`);
   }
 
   document.getElementById('searchInput').addEventListener('keypress', e => {
     if (e.key === 'Enter') searchAnime();
   });
 
-  fetchAnime('https://jikan.moe');
+  fetchAnime(`${API_BASE}/top/anime?filter=airing&limit=16`);
 </script>
 
 </body>
-  </html>
-      
+</html>

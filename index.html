@@ -18,12 +18,15 @@
     .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
     .video-info { margin-top: 12px; }
     .video-info h2 { font-size: 1.2rem; color: #38bdf8; }
-    .video-info p { font-size: 0.9rem; color: #94a3b8; margin-top: 4px; line-height: 1.4; }
+    .video-info p { font-size: 0.9rem; color: #94a3b8; margin-top: 6px; line-height: 1.4; }
+    .episode-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .ep-btn { padding: 6px 12px; background: #1e293b; color: #f1f5f9; border: 1px solid #334155; border-radius: 6px; font-size: 0.85rem; }
+    .ep-btn.active, .ep-btn:hover { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
     .section-title { font-size: 1.1rem; margin-bottom: 14px; border-left: 4px solid #38bdf8; padding-left: 10px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
     .card { background: #131822; border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform 0.2s; border: 1px solid #1e293b; }
     .card:hover { transform: translateY(-4px); border-color: #38bdf8; }
-    .card img { width: 100%; height: 210px; object-fit: cover; display: block; }
+    .card img { width: 100%; height: 210px; object-fit: cover; display: block; background: #1e293b; }
     .card-body { padding: 10px; }
     .card-title { font-size: 0.9rem; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .card-meta { font-size: 0.75rem; color: #38bdf8; margin-top: 6px; }
@@ -46,7 +49,8 @@
     </div>
     <div class="video-info">
       <h2 id="animeTitle">Pilih Anime di Bawah</h2>
-      <p id="animeSynopsis">Klik salah satu poster anime di bawah untuk memuat sinopsis dan memutar trailer resminya.</p>
+      <p id="animeSynopsis">Klik salah satu poster anime di bawah untuk memutar video atau episode yang tersedia.</p>
+      <div class="episode-list" id="episodeList"></div>
     </div>
   </div>
 
@@ -55,68 +59,166 @@
 </div>
 
 <script>
-  const host = ['api', 'jikan', 'moe'].join('.');
-  const API_BASE = window.location.protocol + '//' + host + '/v4';
+  const ytHost = ['www', 'youtube', 'com'].join('.');
+  const alHost = ['graphql', 'anilist', 'co'].join('.');
+  const ANILIST_URL = window.location.protocol + '//' + alHost;
+
+  function ytEmbed(id) {
+    return window.location.protocol + '//' + ytHost + '/embed/' + id;
+  }
+
+  // Katalog cadangan instan (bisa ditambah episode sendiri)
+  const localCatalog = [
+    {
+      title: "Frieren: Beyond Journey's End",
+      score: "9.1",
+      format: "TV",
+      cover: "https://anilist.co",
+      desc: "Setelah mengalahkan Raja Iblis bersama kelompok pahlawannya, penyihir elf Frieren memulai perjalanan baru untuk memahami arti kehidupan manusia.",
+      episodes: [
+        { name: "Trailer Resmi", id: "Iwr1aLEDpe4" }
+      ]
+    },
+    {
+      title: "Solo Leveling",
+      score: "8.3",
+      format: "TV",
+      cover: "https://anilist.co",
+      desc: "Sung Jinwoo, hunter terlemah di dunia, mendapatkan sistem misterius yang memungkinkannya naik level tanpa batas.",
+      episodes: [
+        { name: "Trailer Resmi", id: "YvGSK8mIlt8" }
+      ]
+    },
+    {
+      title: "Jujutsu Kaisen Season 2",
+      score: "8.8",
+      format: "TV",
+      cover: "https://anilist.co",
+      desc: "Kisah masa lalu Satoru Gojo dan Suguru Geto serta insiden besar di Shibuya yang mengguncang dunia penyihir jujutsu.",
+      episodes: [
+        { name: "Trailer Resmi", id: "PKHQuQF1S8k" }
+      ]
+    },
+    {
+      title: "Demon Slayer: Kimetsu no Yaiba",
+      score: "8.5",
+      format: "TV",
+      cover: "https://anilist.co",
+      desc: "Tanjiro Kamado berjuang menjadi pembasmi iblis demi mengembalikan adiknya, Nezuko, menjadi manusia kembali.",
+      episodes: [
+        { name: "Trailer Resmi", id: "VQGCKyvzIM4" }
+      ]
+    }
+  ];
 
   const grid = document.getElementById('animeGrid');
   const player = document.getElementById('videoPlayer');
   const titleEl = document.getElementById('animeTitle');
   const synopsisEl = document.getElementById('animeSynopsis');
   const listTitle = document.getElementById('listTitle');
+  const epListEl = document.getElementById('episodeList');
 
-  async function fetchAnime(url, autoPlayFirst) {
-    grid.innerHTML = 'Memuat data...';
-    try {
-      const res = await fetch(url);
-      const json = await res.json();
-      renderAnime(json.data);
-      if (autoPlayFirst && json.data && json.data.length > 0) {
-        const firstWithVideo = json.data.find(a => a.trailer && a.trailer.embed_url) || json.data[0];
-        selectAnime(firstWithVideo, false);
+  async function loadAniList(searchQuery) {
+    const query = `
+      query ($search: String) {
+        Page(page: 1, perPage: 16) {
+          media(type: ANIME, sort: TRENDING_DESC, search: $search, isAdult: false) {
+            title { romaji english }
+            averageScore
+            format
+            description(asHtml: false)
+            coverImage { large }
+            trailer { id site }
+          }
+        }
       }
-    } catch (e) {
-      grid.innerHTML = 'Gagal memuat data. Coba muat ulang halaman.';
+    `;
+
+    try {
+      const res = await fetch(ANILIST_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ query, variables: searchQuery ? { search: searchQuery } : {} })
+      });
+      const json = await res.json();
+      const items = json.data.Page.media.map(m => ({
+        title: m.title.english || m.title.romaji,
+        score: m.averageScore ? (m.averageScore / 10).toFixed(1) : 'N/A',
+        format: m.format || 'TV',
+        cover: m.coverImage.large,
+        desc: (m.description || 'Sinopsis tidak tersedia.').replace(/<[^>]*>?/gm, ''),
+        episodes: (m.trailer && m.trailer.site === 'youtube') ? [{ name: 'Trailer Resmi', id: m.trailer.id }] : []
+      }));
+      renderAnime(items, !searchQuery);
+    } catch (err) {
+      // Jika jaringan memblokir API, langsung tampilkan katalog lokal
+      const filtered = searchQuery
+        ? localCatalog.filter(a => a.title.toLowerCase().includes(searchQuery.toLowerCase()))
+        : localCatalog;
+      renderAnime(filtered, !searchQuery);
     }
   }
 
-  function renderAnime(list) {
+  function renderAnime(list, autoSelect) {
     grid.innerHTML = '';
-    list.forEach(anime => {
+    if (!list || list.length === 0) {
+      grid.innerHTML = 'Anime tidak ditemukan.';
+      return;
+    }
+    list.forEach((anime, index) => {
       const card = document.createElement('div');
       card.className = 'card';
       card.innerHTML = `
-        <img src="${anime.images.jpg.image_url}" alt="${anime.title}">
+        <img src="${anime.cover}" alt="${anime.title}">
         <div class="card-body">
           <div class="card-title">${anime.title}</div>
-          <div class="card-meta">⭐ ${anime.score || 'N/A'} • ${anime.type || 'TV'}</div>
+          <div class="card-meta">⭐ ${anime.score} • ${anime.format}</div>
         </div>
       `;
       card.onclick = () => selectAnime(anime, true);
       grid.appendChild(card);
+      if (autoSelect && index === 0) selectAnime(anime, false);
     });
   }
 
   function selectAnime(anime, scroll) {
     titleEl.textContent = anime.title;
-    synopsisEl.textContent = anime.synopsis || 'Sinopsis tidak tersedia.';
-    if (anime.trailer && anime.trailer.embed_url) {
-      player.src = anime.trailer.embed_url.replace('autoplay=1', 'autoplay=0');
+    synopsisEl.textContent = anime.desc;
+    epListEl.innerHTML = '';
+
+    if (anime.episodes && anime.episodes.length > 0) {
+      anime.episodes.forEach((ep, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'ep-btn' + (i === 0 ? ' active' : '');
+        btn.textContent = ep.name;
+        btn.onclick = () => {
+          document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          player.src = ytEmbed(ep.id);
+        };
+        epListEl.appendChild(btn);
+      });
+      player.src = ytEmbed(anime.episodes[0].id);
+    } else {
+      epListEl.innerHTML = '<span style="font-size:0.85rem;color:#94a3b8;">Video belum tersedia untuk judul ini.</span>';
     }
+
     if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function searchAnime() {
-    const query = document.getElementById('searchInput').value.trim();
-    if (!query) return;
-    listTitle.textContent = `Hasil Pencarian: "${query}"`;
-    fetchAnime(`${API_BASE}/anime?q=${encodeURIComponent(query)}&limit=16`, false);
+    const q = document.getElementById('searchInput').value.trim();
+    if (!q) return;
+    listTitle.textContent = `Hasil Pencarian: "${q}"`;
+    grid.innerHTML = 'Mencari...';
+    loadAniList(q);
   }
 
   document.getElementById('searchInput').addEventListener('keypress', e => {
     if (e.key === 'Enter') searchAnime();
   });
 
-  fetchAnime(`${API_BASE}/top/anime?filter=airing&limit=16`, true);
+  loadAniList();
 </script>
 
 </body>

@@ -3,223 +3,208 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AniStream - Nonton Anime Legal</title>
+  <title>AniStream</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-    body { background: #0b0e14; color: #f1f5f9; padding-bottom: 40px; }
-    header { background: #131822; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; position: sticky; top: 0; z-index: 10; }
-    .logo { font-size: 1.4rem; font-weight: bold; color: #38bdf8; }
+    :root { --bg: #090b10; --card: #121620; --glass: rgba(13,17,26,0.85); --border: rgba(255,255,255,0.08); --accent: #38bdf8; --glow: rgba(56,189,248,0.22); --text: #f8fafc; --muted: #94a3b8; --ease: cubic-bezier(0.22,1,0.36,1); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); background-image: radial-gradient(circle at 50% 0%, rgba(56,189,248,0.08), transparent 55%); color: var(--text); padding-bottom: 50px; min-height: 100vh; }
+    header { background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+    .logo { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.03em; }
+    .logo span { color: var(--accent); }
     .search-box { display: flex; gap: 8px; flex: 1; max-width: 400px; }
-    input { flex: 1; padding: 8px 12px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: white; }
-    button { padding: 8px 14px; border-radius: 6px; border: none; background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
-    .container { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
-    .player-section { background: #131822; border-radius: 12px; padding: 16px; margin-bottom: 24px; border: 1px solid #1e293b; }
-    .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; background: #000; }
+    input { flex: 1; padding: 10px 16px; border-radius: 99px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text); font-size: 0.9rem; outline: none; transition: all 0.3s var(--ease); }
+    input:focus { border-color: var(--accent); background: rgba(255,255,255,0.07); box-shadow: 0 0 0 3px var(--glow); }
+    .btn-search { padding: 10px 20px; border-radius: 99px; border: none; background: var(--accent); color: #06101c; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: transform 0.25s var(--ease); }
+    .btn-search:active { transform: scale(0.95); }
+    .container { max-width: 1100px; margin: 24px auto; padding: 0 18px; }
+    .player-section { background: var(--card); border-radius: 18px; padding: 18px; margin-bottom: 32px; border: 1px solid var(--border); box-shadow: 0 20px 40px -15px rgba(0,0,0,0.55); }
+    .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #040508; }
     .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
-    .video-info { margin-top: 12px; }
-    .video-info h2 { font-size: 1.2rem; color: #38bdf8; }
-    .video-info p { font-size: 0.9rem; color: #94a3b8; margin-top: 6px; line-height: 1.4; }
-    .episode-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .ep-btn { padding: 6px 12px; background: #1e293b; color: #f1f5f9; border: 1px solid #334155; border-radius: 6px; font-size: 0.85rem; }
-    .ep-btn.active, .ep-btn:hover { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
-    .section-title { font-size: 1.1rem; margin-bottom: 14px; border-left: 4px solid #38bdf8; padding-left: 10px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
-    .card { background: #131822; border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform 0.2s; border: 1px solid #1e293b; }
-    .card:hover { transform: translateY(-4px); border-color: #38bdf8; }
-    .card img { width: 100%; height: 210px; object-fit: cover; display: block; background: #1e293b; }
-    .card-body { padding: 10px; }
-    .card-title { font-size: 0.9rem; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .card-meta { font-size: 0.75rem; color: #38bdf8; margin-top: 6px; }
+    .video-info { margin-top: 16px; transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
+    .video-info.updating { opacity: 0.3; transform: translateY(4px); }
+    .video-info h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    .video-info p { font-size: 0.9rem; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+    .episode-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .ep-btn { padding: 8px 16px; background: rgba(255,255,255,0.04); color: var(--text); border: 1px solid var(--border); border-radius: 10px; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.25s var(--ease); }
+    .ep-btn.active { background: var(--accent); color: #06101c; font-weight: 600; border-color: var(--accent); box-shadow: 0 4px 14px var(--glow); }
+    .section-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 18px; padding-left: 12px; position: relative; }
+    .section-title::before { content: ''; position: absolute; left: 0; top: 2px; bottom: 2px; width: 3.5px; border-radius: 4px; background: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 18px; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .card { background: var(--card); border-radius: 14px; overflow: hidden; cursor: pointer; border: 1px solid var(--border); opacity: 0; animation: fadeUp 0.5s var(--ease) forwards; transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease); }
+    .card:hover { transform: translateY(-5px); border-color: rgba(56,189,248,0.45); box-shadow: 0 12px 24px -10px rgba(0,0,0,0.65); }
+    .card:active { transform: scale(0.97); }
+    .poster-wrap { position: relative; aspect-ratio: 3/4.2; overflow: hidden; background: #181e2c; }
+    .card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s var(--ease); }
+    .card:hover img { transform: scale(1.05); }
+    .score-pill { position: absolute; top: 8px; right: 8px; background: rgba(9,11,16,0.78); backdrop-filter: blur(8px); padding: 3px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; color: var(--accent); border: 1px solid var(--border); }
+    .card-body { padding: 12px; }
+    .card-title { font-size: 0.9rem; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-meta { font-size: 0.75rem; color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .status-msg { color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
 <body>
-
 <header>
-  <div class="logo">AniStream</div>
+  <div class="logo">Ani<span>Stream</span></div>
   <div class="search-box">
     <input type="text" id="searchInput" placeholder="Cari judul anime...">
-    <button onclick="searchAnime()">Cari</button>
+    <button class="btn-search" onclick="searchAnime()">Cari</button>
   </div>
 </header>
-
 <div class="container">
   <div class="player-section">
-    <div class="video-wrapper">
-      <iframe id="videoPlayer" allowfullscreen></iframe>
-    </div>
-    <div class="video-info">
-      <h2 id="animeTitle">Pilih Anime di Bawah</h2>
-      <p id="animeSynopsis">Klik salah satu poster anime di bawah untuk memutar video atau episode yang tersedia.</p>
+    <div class="video-wrapper"><iframe id="videoPlayer" allowfullscreen></iframe></div>
+    <div class="video-info" id="videoInfo">
+      <h2 id="animeTitle">Memuat Katalog</h2>
+      <p id="animeSynopsis">Pilih salah satu judul anime di bawah untuk melihat sinopsis dan memutar video yang tersedia.</p>
       <div class="episode-list" id="episodeList"></div>
     </div>
   </div>
-
-  <div class="section-title" id="listTitle">Anime Populer Saat Ini</div>
-  <div class="grid" id="animeGrid">Memuat daftar anime...</div>
+  <div class="section-title" id="listTitle">Populer Saat Ini</div>
+  <div class="grid" id="animeGrid"><div class="status-msg">Menyiapkan daftar anime...</div></div>
 </div>
-
 <script>
   const ytHost = ['www', 'youtube', 'com'].join('.');
   const alHost = ['graphql', 'anilist', 'co'].join('.');
+  const cdnHost = ['s4', 'anilist', 'co'].join('.');
   const ANILIST_URL = window.location.protocol + '//' + alHost;
+  const CDN_BASE = window.location.protocol + '//' + cdnHost + '/file/anilistcdn/media/anime/cover/large/';
 
-  function ytEmbed(id) {
-    return window.location.protocol + '//' + ytHost + '/embed/' + id;
-  }
+  function ytEmbed(id) { return window.location.protocol + '//' + ytHost + '/embed/' + id; }
 
-  // Katalog cadangan instan (bisa ditambah episode sendiri)
   const localCatalog = [
-    {
-      title: "Frieren: Beyond Journey's End",
-      score: "9.1",
-      format: "TV",
-      cover: "https://anilist.co",
-      desc: "Setelah mengalahkan Raja Iblis bersama kelompok pahlawannya, penyihir elf Frieren memulai perjalanan baru untuk memahami arti kehidupan manusia.",
-      episodes: [
-        { name: "Trailer Resmi", id: "Iwr1aLEDpe4" }
-      ]
-    },
-    {
-      title: "Solo Leveling",
-      score: "8.3",
-      format: "TV",
-      cover: "https://anilist.co",
-      desc: "Sung Jinwoo, hunter terlemah di dunia, mendapatkan sistem misterius yang memungkinkannya naik level tanpa batas.",
-      episodes: [
-        { name: "Trailer Resmi", id: "YvGSK8mIlt8" }
-      ]
-    },
-    {
-      title: "Jujutsu Kaisen Season 2",
-      score: "8.8",
-      format: "TV",
-      cover: "https://anilist.co",
-      desc: "Kisah masa lalu Satoru Gojo dan Suguru Geto serta insiden besar di Shibuya yang mengguncang dunia penyihir jujutsu.",
-      episodes: [
-        { name: "Trailer Resmi", id: "PKHQuQF1S8k" }
-      ]
-    },
-    {
-      title: "Demon Slayer: Kimetsu no Yaiba",
-      score: "8.5",
-      format: "TV",
-      cover: "https://anilist.co",
-      desc: "Tanjiro Kamado berjuang menjadi pembasmi iblis demi mengembalikan adiknya, Nezuko, menjadi manusia kembali.",
-      episodes: [
-        { name: "Trailer Resmi", id: "VQGCKyvzIM4" }
-      ]
-    }
+    { title: "Frieren: Beyond Journey's End", score: "9.1", format: "TV Series", cover: CDN_BASE + "bx154587-n1fmjQv4JLU0.jpg", desc: "Setelah mengalahkan Raja Iblis bersama kelompok pahlawannya, penyihir elf Frieren memulai perjalanan baru untuk memahami arti kehidupan manusia.", episodes: [{ name: "Trailer Resmi", id: "Iwr1aLEDpe4" }] },
+    { title: "Solo Leveling", score: "8.3", format: "TV Series", cover: CDN_BASE + "bx151807-it355ZgzquSi.png", desc: "Sung Jinwoo, hunter terlemah di dunia, mendapatkan sistem misterius yang memungkinkannya naik level tanpa batas.", episodes: [{ name: "Trailer Resmi", id: "YvGSK8mIlt8" }] },
+    { title: "Jujutsu Kaisen Season 2", score: "8.8", format: "TV Series", cover: CDN_BASE + "bx145064-5fa4ZBbW4dqA.jpg", desc: "Kisah masa lalu Satoru Gojo dan Suguru Geto serta insiden besar di Shibuya yang mengguncang dunia penyihir jujutsu.", episodes: [{ name: "Trailer Resmi", id: "PKHQuQF1S8k" }] },
+    { title: "Demon Slayer: Kimetsu no Yaiba", score: "8.5", format: "TV Series", cover: CDN_BASE + "bx101922-PEn1CTc93blC.jpg", desc: "Tanjiro Kamado berjuang menjadi pembasmi iblis demi mengembalikan adiknya, Nezuko, menjadi manusia kembali.", episodes: [{ name: "Trailer Resmi", id: "VQGCKyvzIM4" }] }
   ];
 
   const grid = document.getElementById('animeGrid');
   const player = document.getElementById('videoPlayer');
+  const videoInfo = document.getElementById('videoInfo');
   const titleEl = document.getElementById('animeTitle');
   const synopsisEl = document.getElementById('animeSynopsis');
   const listTitle = document.getElementById('listTitle');
   const epListEl = document.getElementById('episodeList');
 
-  async function loadAniList(searchQuery) {
-    const query = `
-      query ($search: String) {
-        Page(page: 1, perPage: 16) {
-          media(type: ANIME, sort: TRENDING_DESC, search: $search, isAdult: false) {
-            title { romaji english }
-            averageScore
-            format
-            description(asHtml: false)
-            coverImage { large }
-            trailer { id site }
-          }
-        }
-      }
-    `;
+  function setStatus(text) {
+    grid.textContent = '';
+    const msg = document.createElement('div');
+    msg.className = 'status-msg';
+    msg.textContent = text;
+    grid.appendChild(msg);
+  }
 
+  async function loadAniList(searchQuery) {
+    const query = 'query ($search: String) { Page(page: 1, perPage: 16) { media(type: ANIME, sort: TRENDING_DESC, search: $search, isAdult: false) { title { romaji english } averageScore format description(asHtml: false) coverImage { large } trailer { id site } } } }';
     try {
       const res = await fetch(ANILIST_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ query, variables: searchQuery ? { search: searchQuery } : {} })
+        body: JSON.stringify({ query: query, variables: searchQuery ? { search: searchQuery } : {} })
       });
       const json = await res.json();
-      const items = json.data.Page.media.map(m => ({
-        title: m.title.english || m.title.romaji,
-        score: m.averageScore ? (m.averageScore / 10).toFixed(1) : 'N/A',
-        format: m.format || 'TV',
-        cover: m.coverImage.large,
-        desc: (m.description || 'Sinopsis tidak tersedia.').replace(/<[^>]*>?/gm, ''),
-        episodes: (m.trailer && m.trailer.site === 'youtube') ? [{ name: 'Trailer Resmi', id: m.trailer.id }] : []
-      }));
+      const items = json.data.Page.media.map(function(m) {
+        return {
+          title: m.title.english || m.title.romaji,
+          score: m.averageScore ? (m.averageScore / 10).toFixed(1) : 'N/A',
+          format: m.format || 'TV',
+          cover: m.coverImage.large,
+          desc: (m.description || 'Sinopsis tidak tersedia.').replace(/<[^>]*>?/gm, ''),
+          episodes: (m.trailer && m.trailer.site === 'youtube') ? [{ name: 'Trailer Resmi', id: m.trailer.id }] : []
+        };
+      });
       renderAnime(items, !searchQuery);
     } catch (err) {
-      // Jika jaringan memblokir API, langsung tampilkan katalog lokal
-      const filtered = searchQuery
-        ? localCatalog.filter(a => a.title.toLowerCase().includes(searchQuery.toLowerCase()))
-        : localCatalog;
+      const filtered = searchQuery ? localCatalog.filter(function(a) { return a.title.toLowerCase().includes(searchQuery.toLowerCase()); }) : localCatalog;
       renderAnime(filtered, !searchQuery);
     }
   }
 
   function renderAnime(list, autoSelect) {
-    grid.innerHTML = '';
-    if (!list || list.length === 0) {
-      grid.innerHTML = 'Anime tidak ditemukan.';
-      return;
-    }
-    list.forEach((anime, index) => {
+    grid.textContent = '';
+    if (!list || list.length === 0) { setStatus('Judul anime tidak ditemukan.'); return; }
+    list.forEach(function(anime, index) {
       const card = document.createElement('div');
       card.className = 'card';
-      card.innerHTML = `
-        <img src="${anime.cover}" alt="${anime.title}">
-        <div class="card-body">
-          <div class="card-title">${anime.title}</div>
-          <div class="card-meta">⭐ ${anime.score} • ${anime.format}</div>
-        </div>
-      `;
-      card.onclick = () => selectAnime(anime, true);
+      card.style.animationDelay = Math.min(index * 45, 450) + 'ms';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'poster-wrap';
+      const img = document.createElement('img');
+      img.src = anime.cover;
+      img.alt = anime.title;
+      img.loading = 'lazy';
+      const pill = document.createElement('div');
+      pill.className = 'score-pill';
+      pill.textContent = anime.score;
+      wrap.appendChild(img);
+      wrap.appendChild(pill);
+
+      const body = document.createElement('div');
+      body.className = 'card-body';
+      const title = document.createElement('div');
+      title.className = 'card-title';
+      title.textContent = anime.title;
+      const meta = document.createElement('div');
+      meta.className = 'card-meta';
+      meta.textContent = anime.format;
+      body.appendChild(title);
+      body.appendChild(meta);
+
+      card.appendChild(wrap);
+      card.appendChild(body);
+      card.onclick = function() { selectAnime(anime, true); };
       grid.appendChild(card);
       if (autoSelect && index === 0) selectAnime(anime, false);
     });
   }
 
   function selectAnime(anime, scroll) {
-    titleEl.textContent = anime.title;
-    synopsisEl.textContent = anime.desc;
-    epListEl.innerHTML = '';
-
-    if (anime.episodes && anime.episodes.length > 0) {
-      anime.episodes.forEach((ep, i) => {
-        const btn = document.createElement('button');
-        btn.className = 'ep-btn' + (i === 0 ? ' active' : '');
-        btn.textContent = ep.name;
-        btn.onclick = () => {
-          document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          player.src = ytEmbed(ep.id);
-        };
-        epListEl.appendChild(btn);
-      });
-      player.src = ytEmbed(anime.episodes[0].id);
-    } else {
-      epListEl.innerHTML = '<span style="font-size:0.85rem;color:#94a3b8;">Video belum tersedia untuk judul ini.</span>';
-    }
-
+    videoInfo.classList.add('updating');
+    setTimeout(function() {
+      titleEl.textContent = anime.title;
+      synopsisEl.textContent = anime.desc;
+      epListEl.textContent = '';
+      if (anime.episodes && anime.episodes.length > 0) {
+        anime.episodes.forEach(function(ep, i) {
+          const btn = document.createElement('button');
+          btn.className = 'ep-btn' + (i === 0 ? ' active' : '');
+          btn.textContent = ep.name;
+          btn.onclick = function() {
+            document.querySelectorAll('.ep-btn').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            player.src = ytEmbed(ep.id);
+          };
+          epListEl.appendChild(btn);
+        });
+        player.src = ytEmbed(anime.episodes[0].id);
+      } else {
+        const empty = document.createElement('span');
+        empty.className = 'status-msg';
+        empty.textContent = 'Video belum tersedia untuk judul ini.';
+        epListEl.appendChild(empty);
+      }
+      videoInfo.classList.remove('updating');
+    }, 160);
     if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function searchAnime() {
     const q = document.getElementById('searchInput').value.trim();
     if (!q) return;
-    listTitle.textContent = `Hasil Pencarian: "${q}"`;
-    grid.innerHTML = 'Mencari...';
+    listTitle.textContent = 'Hasil Pencarian: ' + q;
+    setStatus('Mencari judul anime...');
     loadAniList(q);
   }
 
-  document.getElementById('searchInput').addEventListener('keypress', e => {
+  document.getElementById('searchInput').addEventListener('keypress', function(e) {
     if (e.key === 'Enter') searchAnime();
   });
 
   loadAniList();
 </script>
-
 </body>
 </html>

@@ -45,8 +45,8 @@
       <iframe id="videoPlayer" allowfullscreen></iframe>
     </div>
     <div class="video-info">
-      <h2 id="animeTitle">Playlist Anime Resmi (Muse Indonesia)</h2>
-      <p id="animeSynopsis">Klik salah satu anime di bawah untuk melihat sinopsis dan memutar trailer atau video yang tersedia.</p>
+      <h2 id="animeTitle">Pilih Anime di Bawah</h2>
+      <p id="animeSynopsis">Klik salah satu poster anime di bawah untuk memuat sinopsis dan memutar trailer resminya.</p>
     </div>
   </div>
 
@@ -55,10 +55,8 @@
 </div>
 
 <script>
-  const domainApi = 'api.jikan.moe';
-  const domainYt = 'https://youtube.com';
-  const API_BASE = window.location.protocol + '//' + domainApi + '/v4';
-  const YT_DEFAULT = window.location.protocol + '//' + domainYt + '/embed/videoseries?list=PLPanbgyToztb5c_k6F_yN-P7wX9yB3G3C';
+  const host = ['api', 'jikan', 'moe'].join('.');
+  const API_BASE = window.location.protocol + '//' + host + '/v4';
 
   const grid = document.getElementById('animeGrid');
   const player = document.getElementById('videoPlayer');
@@ -66,14 +64,16 @@
   const synopsisEl = document.getElementById('animeSynopsis');
   const listTitle = document.getElementById('listTitle');
 
-  player.src = YT_DEFAULT;
-
-  async function fetchAnime(url) {
+  async function fetchAnime(url, autoPlayFirst) {
     grid.innerHTML = 'Memuat data...';
     try {
       const res = await fetch(url);
       const json = await res.json();
       renderAnime(json.data);
+      if (autoPlayFirst && json.data && json.data.length > 0) {
+        const firstWithVideo = json.data.find(a => a.trailer && a.trailer.embed_url) || json.data[0];
+        selectAnime(firstWithVideo, false);
+      }
     } catch (e) {
       grid.innerHTML = 'Gagal memuat data. Coba muat ulang halaman.';
     }
@@ -91,34 +91,32 @@
           <div class="card-meta">⭐ ${anime.score || 'N/A'} • ${anime.type || 'TV'}</div>
         </div>
       `;
-      card.onclick = () => selectAnime(anime);
+      card.onclick = () => selectAnime(anime, true);
       grid.appendChild(card);
     });
   }
 
-  function selectAnime(anime) {
+  function selectAnime(anime, scroll) {
     titleEl.textContent = anime.title;
     synopsisEl.textContent = anime.synopsis || 'Sinopsis tidak tersedia.';
     if (anime.trailer && anime.trailer.embed_url) {
-      player.src = anime.trailer.embed_url;
-    } else {
-      alert('Video trailer tidak tersedia untuk judul ini.');
+      player.src = anime.trailer.embed_url.replace('autoplay=1', 'autoplay=0');
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function searchAnime() {
     const query = document.getElementById('searchInput').value.trim();
     if (!query) return;
     listTitle.textContent = `Hasil Pencarian: "${query}"`;
-    fetchAnime(`${API_BASE}/anime?q=${encodeURIComponent(query)}&limit=16`);
+    fetchAnime(`${API_BASE}/anime?q=${encodeURIComponent(query)}&limit=16`, false);
   }
 
   document.getElementById('searchInput').addEventListener('keypress', e => {
     if (e.key === 'Enter') searchAnime();
   });
 
-  fetchAnime(`${API_BASE}/top/anime?filter=airing&limit=16`);
+  fetchAnime(`${API_BASE}/top/anime?filter=airing&limit=16`, true);
 </script>
 
 </body>

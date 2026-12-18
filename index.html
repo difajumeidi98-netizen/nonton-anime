@@ -1,210 +1,1003 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AniStream</title>
-  <style>
-    :root { --bg: #090b10; --card: #121620; --glass: rgba(13,17,26,0.85); --border: rgba(255,255,255,0.08); --accent: #38bdf8; --glow: rgba(56,189,248,0.22); --text: #f8fafc; --muted: #94a3b8; --ease: cubic-bezier(0.22,1,0.36,1); }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    html { scroll-behavior: smooth; }
-    body { background: var(--bg); background-image: radial-gradient(circle at 50% 0%, rgba(56,189,248,0.08), transparent 55%); color: var(--text); padding-bottom: 50px; min-height: 100vh; }
-    header { background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
-    .logo { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.03em; }
-    .logo span { color: var(--accent); }
-    .search-box { display: flex; gap: 8px; flex: 1; max-width: 400px; }
-    input { flex: 1; padding: 10px 16px; border-radius: 99px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text); font-size: 0.9rem; outline: none; transition: all 0.3s var(--ease); }
-    input:focus { border-color: var(--accent); background: rgba(255,255,255,0.07); box-shadow: 0 0 0 3px var(--glow); }
-    .btn-search { padding: 10px 20px; border-radius: 99px; border: none; background: var(--accent); color: #06101c; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: transform 0.25s var(--ease); }
-    .btn-search:active { transform: scale(0.95); }
-    .container { max-width: 1100px; margin: 24px auto; padding: 0 18px; }
-    .player-section { background: var(--card); border-radius: 18px; padding: 18px; margin-bottom: 32px; border: 1px solid var(--border); box-shadow: 0 20px 40px -15px rgba(0,0,0,0.55); }
-    .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #040508; }
-    .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
-    .video-info { margin-top: 16px; transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
-    .video-info.updating { opacity: 0.3; transform: translateY(4px); }
-    .video-info h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
-    .video-info p { font-size: 0.9rem; color: var(--muted); margin-top: 8px; line-height: 1.6; }
-    .episode-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .ep-btn { padding: 8px 16px; background: rgba(255,255,255,0.04); color: var(--text); border: 1px solid var(--border); border-radius: 10px; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.25s var(--ease); }
-    .ep-btn.active { background: var(--accent); color: #06101c; font-weight: 600; border-color: var(--accent); box-shadow: 0 4px 14px var(--glow); }
-    .section-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 18px; padding-left: 12px; position: relative; }
-    .section-title::before { content: ''; position: absolute; left: 0; top: 2px; bottom: 2px; width: 3.5px; border-radius: 4px; background: var(--accent); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 18px; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-    .card { background: var(--card); border-radius: 14px; overflow: hidden; cursor: pointer; border: 1px solid var(--border); opacity: 0; animation: fadeUp 0.5s var(--ease) forwards; transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease); }
-    .card:hover { transform: translateY(-5px); border-color: rgba(56,189,248,0.45); box-shadow: 0 12px 24px -10px rgba(0,0,0,0.65); }
-    .card:active { transform: scale(0.97); }
-    .poster-wrap { position: relative; aspect-ratio: 3/4.2; overflow: hidden; background: #181e2c; }
-    .card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s var(--ease); }
-    .card:hover img { transform: scale(1.05); }
-    .score-pill { position: absolute; top: 8px; right: 8px; background: rgba(9,11,16,0.78); backdrop-filter: blur(8px); padding: 3px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; color: var(--accent); border: 1px solid var(--border); }
-    .card-body { padding: 12px; }
-    .card-title { font-size: 0.9rem; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .card-meta { font-size: 0.75rem; color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
-    .status-msg { color: var(--muted); font-size: 0.9rem; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AniStream</title>
+<style>
+  :root {
+    --bg: #0f1014;
+    --surface: #181a20;
+    --surface-2: #22252e;
+    --line: rgba(255,255,255,0.08);
+    --text: #f5f7fa;
+    --muted: #98a0b3;
+    --accent: #f05a28;
+    --accent-soft: rgba(240,90,40,0.16);
+    --green: #22c55e;
+    --gold: #f59e0b;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  button { font-family: inherit; color: inherit; border: none; background: none; cursor: pointer; }
+  img { display: block; max-width: 100%; }
+
+  .app-shell {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+    background: var(--bg);
+    box-shadow: 0 0 60px rgba(0,0,0,0.55);
+  }
+
+  /* Pager horizontal yang bisa di-swipe antar tab aplikasi */
+  .app-pager {
+    display: flex;
+    width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .app-pager::-webkit-scrollbar { display: none; }
+  .tab-page {
+    flex: 0 0 100%;
+    width: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    padding: 14px 16px 110px;
+    min-height: 100vh;
+  }
+
+  /* Header Profil Atas */
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .avatar-ring {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #38bdf8, #f05a28);
+    padding: 2px;
+    flex-shrink: 0;
+  }
+  .avatar-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #1d2028;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: #fff;
+  }
+  .user-meta .greet { font-size: 11px; color: var(--muted); }
+  .user-meta .uname {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .verified-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--green); display: inline-grid; place-items: center;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 8px;
+  }
+  .icon-btn {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center;
+    color: var(--accent);
+    transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+  .icon-btn:active { transform: scale(0.92); background: var(--accent-soft); }
+
+  /* Hero Carousel yang bisa digeser kanan kiri */
+  .hero-wrap { margin-bottom: 14px; }
+  .hero-track {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    border-radius: 20px;
+  }
+  .hero-track::-webkit-scrollbar { display: none; }
+  .hero-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    position: relative;
+    height: 196px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    text-align: left;
+  }
+  .hero-slide img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.5s var(--ease);
+  }
+  .hero-slide:active img { transform: scale(1.03); }
+  .hero-scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(15,16,20,0.08) 0%, rgba(15,16,20,0.88) 100%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 16px;
+  }
+  .hero-title { font-size: 19px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .pill {
+    font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px);
+  }
+  .pill.score { background: rgba(245,158,11,0.2); color: #fcd34d; }
+  .pill.status { background: rgba(34,197,94,0.2); color: #86efac; }
+  .pill.type { background: var(--accent-soft); color: #fdba74; }
+  .hero-desc {
+    font-size: 12px; color: #d1d5db;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .dots-row {
+    display: flex; justify-content: center; gap: 6px; margin-top: 10px;
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 99px;
+    background: rgba(255,255,255,0.18);
+    transition: width 0.25s var(--ease), background 0.25s var(--ease);
+  }
+  .dot.active { width: 20px; background: var(--accent); }
+
+  /* Ticker Chat / Info Komunitas */
+  .ticker-card {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 10px 14px;
+    margin-bottom: 20px;
+  }
+  .ticker-badge {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.4px;
+    color: var(--accent); text-transform: uppercase; flex-shrink: 0;
+  }
+  .ticker-text {
+    font-size: 12px; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;
+  }
+
+  /* Section Header */
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .sec-title {
+    font-size: 16px; font-weight: 800;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sec-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--accent);
+  }
+  .sec-dot.green { background: var(--green); }
+  .sec-dot.blue { background: #38bdf8; }
+  .sec-link { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  /* Scroll Horizontal Card */
+  .h-scroll {
+    display: flex; gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 6px;
+    margin-bottom: 22px;
+  }
+  .h-scroll::-webkit-scrollbar { display: none; }
+
+  /* Lanjutkan Nonton Card */
+  .cont-card {
+    flex: 0 0 210px;
+    scroll-snap-align: start;
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    text-align: left;
+  }
+  .cont-card img { width: 100%; height: 116px; object-fit: cover; }
+  .cont-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(15,16,20,0.92) 100%);
+    padding: 10px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cont-tag {
+    align-self: flex-start;
+    font-size: 10px; font-weight: 700;
+    background: rgba(56,189,248,0.85); color: #08121e;
+    padding: 3px 8px; border-radius: 99px;
+  }
+  .cont-ep { font-size: 11px; color: #e2e8f0; margin-bottom: 2px; }
+  .cont-title {
+    font-size: 13px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Grid 2 Kolom Episode Terbaru */
+  .poster-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .poster-card {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    text-align: left;
+    transition: transform 0.25s var(--ease);
+  }
+  .poster-card:active { transform: scale(0.97); }
+  .poster-card img { width: 100%; height: 196px; object-fit: cover; }
+  .badge-tr {
+    position: absolute; top: 8px; right: 8px;
+    background: rgba(15,16,20,0.78); backdrop-filter: blur(8px);
+    color: #fcd34d; font-size: 11px; font-weight: 700;
+    padding: 3px 8px; border-radius: 99px;
+  }
+  .badge-tl {
+    position: absolute; top: 8px; left: 8px;
+    background: var(--accent); color: #fff;
+    font-size: 10px; font-weight: 800;
+    padding: 3px 8px; border-radius: 99px;
+  }
+  .poster-info { padding: 10px; }
+  .poster-title {
+    font-size: 13px; font-weight: 700; line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .poster-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* Ranking Angka Besar */
+  .rank-card {
+    flex: 0 0 156px;
+    scroll-snap-align: start;
+    text-align: left;
+  }
+  .rank-poster {
+    position: relative; border-radius: 16px; overflow: hidden;
+    height: 204px; background: var(--surface); border: 1px solid var(--line);
+  }
+  .rank-poster img { width: 100%; height: 100%; object-fit: cover; }
+  .rank-bottom {
+    display: flex; align-items: flex-start; gap: 6px; margin-top: 6px;
+  }
+  .rank-num {
+    font-size: 40px; font-weight: 900; line-height: 0.9;
+    color: var(--accent); opacity: 0.9; flex-shrink: 0;
+  }
+  .rank-name { font-size: 13px; font-weight: 700; line-height: 1.25; margin-top: 4px; }
+
+  /* Genre Chips */
+  .chip-row {
+    display: flex; gap: 8px; overflow-x: auto;
+    scrollbar-width: none; margin-bottom: 16px; padding-bottom: 2px;
+  }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0; font-size: 12px; font-weight: 600;
+    padding: 8px 14px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line);
+    color: var(--muted);
+    transition: all 0.2s var(--ease);
+  }
+  .chip.active { background: var(--accent); color: #fff; border-color: transparent; }
+
+  /* Search Input */
+  .search-box {
+    width: 100%; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 14px; color: var(--text); font-size: 14px;
+    outline: none; margin-bottom: 14px;
+  }
+  .search-box:focus { border-color: var(--accent); }
+
+  /* Halaman Profil */
+  .profile-hero {
+    display: flex; align-items: center; gap: 14px;
+    background: linear-gradient(135deg, rgba(240,90,40,0.18), rgba(24,26,32,0.95));
+    border: 1px solid var(--line); border-radius: 22px;
+    padding: 18px; margin-bottom: 16px;
+  }
+  .profile-ava-lg {
+    width: 68px; height: 68px; border-radius: 50%;
+    background: linear-gradient(135deg, #38bdf8, #f05a28);
+    padding: 3px; flex-shrink: 0;
+  }
+  .profile-ava-lg div {
+    width: 100%; height: 100%; border-radius: 50%;
+    background: #181a20; display: grid; place-items: center;
+    font-size: 20px; font-weight: 800;
+  }
+  .uid-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .uid-pill {
+    font-size: 11px; color: #fdba74; background: rgba(240,90,40,0.16);
+    padding: 4px 10px; border-radius: 99px; font-weight: 600;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 18px; padding: 16px; margin-bottom: 14px;
+  }
+  .checkin-card {
+    background: linear-gradient(135deg, #9a3412, #c2410c);
+    border-radius: 18px; padding: 16px; margin-bottom: 14px;
+  }
+  .days-row { display: flex; justify-content: space-between; margin-top: 14px; }
+  .day-dot {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(255,255,255,0.2); display: grid; place-items: center;
+    font-size: 11px; font-weight: 800;
+  }
+  .day-dot.done { background: #fff; color: #9a3412; }
+
+  /* Floating Bottom Nav (Glassmorphism) */
+  .bottom-nav {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    width: calc(100% - 28px);
+    max-width: 452px;
+    background: rgba(24, 26, 32, 0.84);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 999px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 40;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  }
+  .nav-btn {
+    width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center;
+    color: var(--muted);
+    transition: all 0.25s var(--ease);
+  }
+  .nav-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  /* Modal Player */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.78);
+    backdrop-filter: blur(10px);
+    z-index: 60;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 480px;
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    border-top: 1px solid var(--line);
+    padding: 16px;
+    max-height: 88vh;
+    overflow-y: auto;
+    animation: slideUp 0.28s var(--ease);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(36px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .player-frame {
+    width: 100%; aspect-ratio: 16/9; border: none;
+    border-radius: 14px; background: #000; margin: 12px 0;
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .btn-close {
+    padding: 6px 12px; border-radius: 99px;
+    background: var(--surface-2); font-size: 12px; font-weight: 700;
+  }
+  .btn-fav {
+    padding: 8px 14px; border-radius: 99px;
+    background: var(--accent); color: #fff;
+    font-size: 12px; font-weight: 700; margin-top: 10px;
+  }
+  .empty-state {
+    text-align: center; color: var(--muted); font-size: 13px;
+    padding: 36px 16px; background: var(--surface);
+    border-radius: 18px; border: 1px dashed var(--line);
+  }
+</style>
 </head>
 <body>
-<header>
-  <div class="logo">Ani<span>Stream</span></div>
-  <div class="search-box">
-    <input type="text" id="searchInput" placeholder="Cari judul anime...">
-    <button class="btn-search" onclick="searchAnime()">Cari</button>
-  </div>
-</header>
-<div class="container">
-  <div class="player-section">
-    <div class="video-wrapper"><iframe id="videoPlayer" allowfullscreen></iframe></div>
-    <div class="video-info" id="videoInfo">
-      <h2 id="animeTitle">Memuat Katalog</h2>
-      <p id="animeSynopsis">Pilih salah satu judul anime di bawah untuk melihat sinopsis dan memutar video yang tersedia.</p>
-      <div class="episode-list" id="episodeList"></div>
+<div class="app-shell">
+  <main class="app-pager" id="appPager">
+    <!-- TAB 0: BERANDA -->
+    <section class="tab-page" id="pageHome">
+      <header class="top-header">
+        <div class="user-chip">
+          <div class="avatar-ring"><div class="avatar-inner">AS</div></div>
+          <div class="user-meta">
+            <div class="greet">Selamat Pagi</div>
+            <div class="uname">Penonton Anime <span class="verified-dot"></span></div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="btnQuickFav" aria-label="Favorit"></button>
+          <button class="icon-btn" id="btnQuickSearch" aria-label="Cari"></button>
+        </div>
+      </header>
+
+      <div class="hero-wrap">
+        <div class="hero-track" id="heroTrack"></div>
+        <div class="dots-row" id="heroDots"></div>
+      </div>
+
+      <div class="ticker-card">
+        <span class="ticker-badge">Live Update</span>
+        <span class="ticker-text" id="tickerText">Geser kanan atau kiri untuk berpindah tab aplikasi</span>
+      </div>
+
+      <div class="sec-head">
+        <div class="sec-title"><span class="sec-dot green"></span>Lanjutkan Nonton</div>
+        <button class="sec-link" id="linkHistory">Lihat History</button>
+      </div>
+      <div class="h-scroll" id="continueRow"></div>
+
+      <div class="sec-head">
+        <div class="sec-title"><span class="sec-dot"></span>Episode Terbaru</div>
+        <button class="sec-link" id="linkAllExplore">Lihat Semua</button>
+      </div>
+      <div class="poster-grid" id="latestGrid"></div>
+
+      <div class="sec-head">
+        <div class="sec-title"><span class="sec-dot blue"></span>Paling Ramai Dibahas</div>
+      </div>
+      <div class="h-scroll" id="rankingRow"></div>
+    </section>
+
+    <!-- TAB 1: JADWAL -->
+    <section class="tab-page" id="pageSchedule">
+      <div class="sec-head">
+        <div class="sec-title"><span class="sec-dot"></span>Jadwal Rilis Mingguan</div>
+      </div>
+      <div class="chip-row" id="dayChips"></div>
+      <div class="poster-grid" id="scheduleGrid"></div>
+    </section>
+
+    <!-- TAB 2: EKSPLOR -->
+    <section class="tab-page" id="pageExplore">
+      <div class="sec-head">
+        <div class="sec-title"><span class="sec-dot blue"></span>Eksplor Katalog</div>
+      </div>
+      <input type="text" class="search-box" id="searchInput" placeholder="Cari judul anime...">
+      <div class="chip-row" id="genreChips"></div>
+      <div class="poster-grid" id="exploreGrid"></div>
+    </section>
+
+    <!-- TAB 3: KOLEKSI / HISTORY -->
+    <section class="tab-page" id="pageLibrary">
+      <div class="sec-head">
+        <div class="sec-title"><span class="sec-dot green"></span>Favorit &amp; Riwayat</div>
+      </div>
+      <div class="chip-row" id="libTabs"></div>
+      <div id="libContent"></div>
+    </section>
+
+    <!-- TAB 4: PROFIL -->
+    <section class="tab-page" id="pageProfile">
+      <div class="sec-head">
+        <div class="sec-title">My Profile</div>
+      </div>
+      <div class="profile-hero">
+        <div class="profile-ava-lg"><div>AS</div></div>
+        <div>
+          <div style="font-size:18px;font-weight:800;">AniStream Member</div>
+          <div class="uid-row">
+            <span class="uid-pill">UID 5106575</span>
+            <span class="uid-pill">@anistream</span>
+          </div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:12px;color:var(--muted);">Level Kamu</div>
+        <div style="font-size:20px;font-weight:800;margin-top:4px;">Penonton Aktif</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px;" id="profileStats">0 Favorit tersimpan</div>
+      </div>
+      <div class="checkin-card">
+        <div style="font-size:11px;font-weight:700;opacity:0.9;">EVENT MINGGUAN</div>
+        <div style="font-size:17px;font-weight:800;margin-top:4px;">Cek-in Harian</div>
+        <div style="font-size:12px;opacity:0.92;margin-top:4px;">Sudah cek-in hari ini (5/7 minggu ini)</div>
+        <div class="days-row" id="checkinDays"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" id="bottomNav"></nav>
+
+  <div class="modal-bg" id="playerModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div id="modalTitle" style="font-size:16px;font-weight:800;"></div>
+        <button class="btn-close" id="btnCloseModal">Tutup</button>
+      </div>
+      <iframe class="player-frame" id="modalFrame" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+      <div id="modalDesc" style="font-size:13px;color:var(--muted);line-height:1.5;"></div>
+      <button class="btn-fav" id="btnToggleFav">Simpan ke Favorit</button>
     </div>
   </div>
-  <div class="section-title" id="listTitle">Populer Saat Ini</div>
-  <div class="grid" id="animeGrid"><div class="status-msg">Menyiapkan daftar anime...</div></div>
-</div>
-<script>
-  const ytHost = ['www', 'youtube', 'com'].join('.');
-  const alHost = ['graphql', 'anilist', 'co'].join('.');
-  const cdnHost = ['s4', 'anilist', 'co'].join('.');
-  const ANILIST_URL = window.location.protocol + '//' + alHost;
-  const CDN_BASE = window.location.protocol + '//' + cdnHost + '/file/anilistcdn/media/anime/cover/large/';
+  </div>
+  <script>
+(function() {
+  var YT_DOMAIN = ['www', 'youtube', 'com'].join('.');
+  var ANILIST_DOMAIN = ['graphql', 'anilist', 'co'].join('.');
+  var YT_BASE = 'https' + '://' + YT_DOMAIN + '/embed/';
+  var API_URL = 'https' + '://' + ANILIST_DOMAIN;
 
-  function ytEmbed(id) { return window.location.protocol + '//' + ytHost + '/embed/' + id; }
-
-  const localCatalog = [
-    { title: "Frieren: Beyond Journey's End", score: "9.1", format: "TV Series", cover: CDN_BASE + "bx154587-n1fmjQv4JLU0.jpg", desc: "Setelah mengalahkan Raja Iblis bersama kelompok pahlawannya, penyihir elf Frieren memulai perjalanan baru untuk memahami arti kehidupan manusia.", episodes: [{ name: "Trailer Resmi", id: "Iwr1aLEDpe4" }] },
-    { title: "Solo Leveling", score: "8.3", format: "TV Series", cover: CDN_BASE + "bx151807-it355ZgzquSi.png", desc: "Sung Jinwoo, hunter terlemah di dunia, mendapatkan sistem misterius yang memungkinkannya naik level tanpa batas.", episodes: [{ name: "Trailer Resmi", id: "YvGSK8mIlt8" }] },
-    { title: "Jujutsu Kaisen Season 2", score: "8.8", format: "TV Series", cover: CDN_BASE + "bx145064-5fa4ZBbW4dqA.jpg", desc: "Kisah masa lalu Satoru Gojo dan Suguru Geto serta insiden besar di Shibuya yang mengguncang dunia penyihir jujutsu.", episodes: [{ name: "Trailer Resmi", id: "PKHQuQF1S8k" }] },
-    { title: "Demon Slayer: Kimetsu no Yaiba", score: "8.5", format: "TV Series", cover: CDN_BASE + "bx101922-PEn1CTc93blC.jpg", desc: "Tanjiro Kamado berjuang menjadi pembasmi iblis demi mengembalikan adiknya, Nezuko, menjadi manusia kembali.", episodes: [{ name: "Trailer Resmi", id: "VQGCKyvzIM4" }] }
+  var localCatalog = [
+    {
+      id: 1,
+      title: 'Frieren: Beyond Journey End',
+      score: 9.1,
+      status: 'ONGOING',
+      ep: 'Episode 28',
+      day: 'Jumat',
+      genre: 'Fantasy',
+      yt: 'Iwr1aLEDpe4',
+      cover: '',
+      desc: 'Perjalanan penyihir elf setelah mengalahkan raja iblis untuk memahami makna waktu dan kenangan.'
+    },
+    {
+      id: 2,
+      title: 'Solo Leveling S2',
+      score: 8.6,
+      status: 'ONGOING',
+      ep: 'Episode 12',
+      day: 'Sabtu',
+      genre: 'Action',
+      yt: 'bssSj4cKsrI',
+      cover: '',
+      desc: 'Sung Jinwoo menghadapi ancaman dungeon kelas S dengan kekuatan Shadow Monarch.'
+    },
+    {
+      id: 3,
+      title: 'Ao Ashi S2',
+      score: 8.12,
+      status: 'ONGOING',
+      ep: 'Episode 11',
+      day: 'Sabtu',
+      genre: 'Sports',
+      yt: 'Iwr1aLEDpe4',
+      cover: '',
+      desc: 'Musim kedua perjuangan Aoi Ashito menembus level tertinggi sepak bola remaja.'
+    },
+    {
+      id: 4,
+      title: 'Dandadan',
+      score: 8.5,
+      status: 'END',
+      ep: 'Episode 12',
+      day: 'Kamis',
+      genre: 'Action',
+      yt: '0XJxfbN36Uw',
+      cover: '',
+      desc: 'Petualangan supranatural dan alien penuh aksi cepat serta komedi segar.'
+    },
+    {
+      id: 5,
+      title: 'Jujutsu Kaisen S2',
+      score: 8.8,
+      status: 'END',
+      ep: 'Episode 23',
+      day: 'Kamis',
+      genre: 'Action',
+      yt: 'pkKu9hLT-t8',
+      cover: '',
+      desc: 'Insiden Shibuya yang mengubah keseimbangan dunia penyihir jujutsu selamanya.'
+    },
+    {
+      id: 6,
+      title: 'Apothecary Diaries',
+      score: 8.9,
+      status: 'ONGOING',
+      ep: 'Episode 24',
+      day: 'Minggu',
+      genre: 'Mystery',
+      yt: 'XYNGkK4vE6k',
+      cover: '',
+      desc: 'Maomao memecahkan berbagai misteri medis dan intrik di dalam istana kekaisaran.'
+    }
   ];
 
-  const grid = document.getElementById('animeGrid');
-  const player = document.getElementById('videoPlayer');
-  const videoInfo = document.getElementById('videoInfo');
-  const titleEl = document.getElementById('animeTitle');
-  const synopsisEl = document.getElementById('animeSynopsis');
-  const listTitle = document.getElementById('listTitle');
-  const epListEl = document.getElementById('episodeList');
+  var catalog = localCatalog.slice();
+  var favorites = JSON.parse(localStorage.getItem('anistream_favs') || '[]');
+  var historyList = JSON.parse(localStorage.getItem('anistream_hist') || '[]');
+  var activeGenre = 'Semua';
+  var activeDay = 'Semua';
+  var activeLibTab = 'Favorit';
+  var currentModalAnime = null;
 
-  function setStatus(text) {
-    grid.textContent = '';
-    const msg = document.createElement('div');
-    msg.className = 'status-msg';
-    msg.textContent = text;
-    grid.appendChild(msg);
+  var pager = document.getElementById('appPager');
+  var bottomNav = document.getElementById('bottomNav');
+
+  function el(tag, cls, txt) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (txt !== undefined) node.textContent = txt;
+    return node;
   }
 
-  async function loadAniList(searchQuery) {
-    const query = 'query ($search: String) { Page(page: 1, perPage: 16) { media(type: ANIME, sort: TRENDING_DESC, search: $search, isAdult: false) { title { romaji english } averageScore format description(asHtml: false) coverImage { large } trailer { id site } } } }';
-    try {
-      const res = await fetch(ANILIST_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ query: query, variables: searchQuery ? { search: searchQuery } : {} })
-      });
-      const json = await res.json();
-      const items = json.data.Page.media.map(function(m) {
-        return {
-          title: m.title.english || m.title.romaji,
-          score: m.averageScore ? (m.averageScore / 10).toFixed(1) : 'N/A',
-          format: m.format || 'TV',
-          cover: m.coverImage.large,
-          desc: (m.description || 'Sinopsis tidak tersedia.').replace(/<[^>]*>?/gm, ''),
-          episodes: (m.trailer && m.trailer.site === 'youtube') ? [{ name: 'Trailer Resmi', id: m.trailer.id }] : []
-        };
-      });
-      renderAnime(items, !searchQuery);
-    } catch (err) {
-      const filtered = searchQuery ? localCatalog.filter(function(a) { return a.title.toLowerCase().includes(searchQuery.toLowerCase()); }) : localCatalog;
-      renderAnime(filtered, !searchQuery);
-    }
+  function makeSvgIcon(pathD) {
+    var svg = document.createElementNS('http' + '://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '21');
+    svg.setAttribute('height', '21');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    var p = document.createElementNS('http' + '://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', pathD);
+    svg.appendChild(p);
+    return svg;
   }
 
-  function renderAnime(list, autoSelect) {
-    grid.textContent = '';
-    if (!list || list.length === 0) { setStatus('Judul anime tidak ditemukan.'); return; }
-    list.forEach(function(anime, index) {
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.style.animationDelay = Math.min(index * 45, 450) + 'ms';
+  function fallbackCover(title) {
+    var canvas = document.createElement('canvas');
+    canvas.width = 400;
+    canvas.height = 280;
+    var ctx = canvas.getContext('2d');
+    var grd = ctx.createLinearGradient(0, 0, 400, 280);
+    grd.addColorStop(0, '#1e293b');
+    grd.addColorStop(1, '#7c2d12');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, 400, 280);
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(title.slice(0, 20), 22, 148);
+    return canvas.toDataURL();
+  }
 
-      const wrap = document.createElement('div');
-      wrap.className = 'poster-wrap';
-      const img = document.createElement('img');
-      img.src = anime.cover;
-      img.alt = anime.title;
-      img.loading = 'lazy';
-      const pill = document.createElement('div');
-      pill.className = 'score-pill';
-      pill.textContent = anime.score;
-      wrap.appendChild(img);
-      wrap.appendChild(pill);
+  function getCover(item) {
+    return item.cover && item.cover.length > 5 ? item.cover : fallbackCover(item.title);
+  }
 
-      const body = document.createElement('div');
-      body.className = 'card-body';
-      const title = document.createElement('div');
-      title.className = 'card-title';
-      title.textContent = anime.title;
-      const meta = document.createElement('div');
-      meta.className = 'card-meta';
-      meta.textContent = anime.format;
-      body.appendChild(title);
-      body.appendChild(meta);
+  function setupNav() {
+    var tabs = [
+      { label: 'Beranda', path: 'M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
+      { label: 'Jadwal', path: 'M3 4h18v18H3z M16 2v4 M8 2v4 M3 10h18' },
+      { label: 'Eksplor', path: 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36z' },
+      { label: 'Koleksi', path: 'M4 6h16v14H4z M8 6V4h8v2' },
+      { label: 'Profil', path: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8z' }
+    ];
+    tabs.forEach(function(t, i) {
+      var btn = el('button', 'nav-btn' + (i === 0 ? ' active' : ''));
+      btn.setAttribute('aria-label', t.label);
+      btn.appendChild(makeSvgIcon(t.path));
+      btn.addEventListener('click', function() { goToTab(i); });
+      bottomNav.appendChild(btn);
+    });
+    document.getElementById('btnQuickFav').appendChild(makeSvgIcon('M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z'));
+    document.getElementById('btnQuickSearch').appendChild(makeSvgIcon('M11 3a8 8 0 1 0 0 16a8 8 0 1 0 0-16z M21 21l-4.35-4.35'));
+    document.getElementById('btnQuickFav').addEventListener('click', function() { goToTab(3); });
+    document.getElementById('btnQuickSearch').addEventListener('click', function() { goToTab(2); });
+    document.getElementById('linkHistory').addEventListener('click', function() { activeLibTab = 'Riwayat'; renderLibrary(); goToTab(3); });
+    document.getElementById('linkAllExplore').addEventListener('click', function() { goToTab(2); });
 
-      card.appendChild(wrap);
-      card.appendChild(body);
-      card.onclick = function() { selectAnime(anime, true); };
-      grid.appendChild(card);
-      if (autoSelect && index === 0) selectAnime(anime, false);
+    pager.addEventListener('scroll', function() {
+      var idx = Math.round(pager.scrollLeft / pager.clientWidth);
+      var btns = bottomNav.querySelectorAll('.nav-btn');
+      btns.forEach(function(b, bi) {
+        if (bi === idx) b.classList.add('active');
+        else b.classList.remove('active');
+      });
     });
   }
 
-  function selectAnime(anime, scroll) {
-    videoInfo.classList.add('updating');
-    setTimeout(function() {
-      titleEl.textContent = anime.title;
-      synopsisEl.textContent = anime.desc;
-      epListEl.textContent = '';
-      if (anime.episodes && anime.episodes.length > 0) {
-        anime.episodes.forEach(function(ep, i) {
-          const btn = document.createElement('button');
-          btn.className = 'ep-btn' + (i === 0 ? ' active' : '');
-          btn.textContent = ep.name;
-          btn.onclick = function() {
-            document.querySelectorAll('.ep-btn').forEach(function(b) { b.classList.remove('active'); });
-            btn.classList.add('active');
-            player.src = ytEmbed(ep.id);
-          };
-          epListEl.appendChild(btn);
-        });
-        player.src = ytEmbed(anime.episodes[0].id);
-      } else {
-        const empty = document.createElement('span');
-        empty.className = 'status-msg';
-        empty.textContent = 'Video belum tersedia untuk judul ini.';
-        epListEl.appendChild(empty);
-      }
-      videoInfo.classList.remove('updating');
-    }, 160);
-    if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+  function goToTab(index) {
+    pager.scrollTo({ left: index * pager.clientWidth, behavior: 'smooth' });
   }
 
-  function searchAnime() {
-    const q = document.getElementById('searchInput').value.trim();
-    if (!q) return;
-    listTitle.textContent = 'Hasil Pencarian: ' + q;
-    setStatus('Mencari judul anime...');
-    loadAniList(q);
+  function renderHero() {
+    var track = document.getElementById('heroTrack');
+    var dots = document.getElementById('heroDots');
+    track.innerHTML = '';
+    dots.innerHTML = '';
+    var items = catalog.slice(0, 4);
+    items.forEach(function(a, i) {
+      var slide = el('button', 'hero-slide');
+      var img = el('img');
+      img.src = getCover(a);
+      img.alt = a.title;
+      var scrim = el('div', 'hero-scrim');
+      var title = el('div', 'hero-title', a.title);
+      var pills = el('div', 'hero-pills');
+      pills.appendChild(el('span', 'pill score', String(a.score)));
+      pills.appendChild(el('span', 'pill status', a.status));
+      pills.appendChild(el('span', 'pill type', a.genre));
+      var desc = el('div', 'hero-desc', a.desc);
+      scrim.appendChild(title);
+      scrim.appendChild(pills);
+      scrim.appendChild(desc);
+      slide.appendChild(img);
+      slide.appendChild(scrim);
+      slide.addEventListener('click', function() { openPlayer(a); });
+      track.appendChild(slide);
+
+      dots.appendChild(el('span', 'dot' + (i === 0 ? ' active' : '')));
+    });
+
+    track.addEventListener('scroll', function() {
+      var idx = Math.round(track.scrollLeft / track.clientWidth);
+      var allDots = dots.querySelectorAll('.dot');
+      allDots.forEach(function(d, di) {
+        if (di === idx) d.classList.add('active');
+        else d.classList.remove('active');
+      });
+    });
   }
 
-  document.getElementById('searchInput').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') searchAnime();
+  function renderContinue() {
+    var row = document.getElementById('continueRow');
+    row.innerHTML = '';
+    var list = historyList.length ? historyList : catalog.slice(0, 3);
+    list.forEach(function(a) {
+      var card = el('button', 'cont-card');
+      var img = el('img');
+      img.src = getCover(a);
+      var ov = el('div', 'cont-overlay');
+      ov.appendChild(el('span', 'cont-tag', 'Anime'));
+      var bot = el('div');
+      bot.appendChild(el('div', 'cont-ep', a.ep || 'Episode 1'));
+      bot.appendChild(el('div', 'cont-title', a.title));
+      ov.appendChild(bot);
+      card.appendChild(img);
+      card.appendChild(ov);
+      card.addEventListener('click', function() { openPlayer(a); });
+      row.appendChild(card);
+    });
+  }
+
+  function makePosterCard(a, showStatus) {
+    var card = el('button', 'poster-card');
+    var img = el('img');
+    img.src = getCover(a);
+    card.appendChild(img);
+    card.appendChild(el('span', 'badge-tr', String(a.score)));
+    if (showStatus && a.status === 'END') {
+      card.appendChild(el('span', 'badge-tl', 'END'));
+    }
+    var info = el('div', 'poster-info');
+    info.appendChild(el('div', 'poster-title', a.title));
+    info.appendChild(el('div', 'poster-sub', (a.ep || 'Ep 1') + ' - ' + a.genre));
+    card.appendChild(info);
+    card.addEventListener('click', function() { openPlayer(a); });
+    return card;
+  }
+
+  function renderHomeSections() {
+    var latest = document.getElementById('latestGrid');
+    latest.innerHTML = '';
+    catalog.slice(0, 4).forEach(function(a) {
+      latest.appendChild(makePosterCard(a, true));
+    });
+
+    var rank = document.getElementById('rankingRow');
+    rank.innerHTML = '';
+    catalog.slice(0, 5).forEach(function(a, i) {
+      var card = el('button', 'rank-card');
+      var poster = el('div', 'rank-poster');
+      var img = el('img');
+      img.src = getCover(a);
+      poster.appendChild(img);
+      poster.appendChild(el('span', 'badge-tr', String(a.score)));
+      var bot = el('div', 'rank-bottom');
+      bot.appendChild(el('span', 'rank-num', String(i + 1)));
+      bot.appendChild(el('span', 'rank-name', a.title));
+      card.appendChild(poster);
+      card.appendChild(bot);
+      card.addEventListener('click', function() { openPlayer(a); });
+      rank.appendChild(card);
+    });
+  }
+
+  function renderSchedule() {
+    var days = ['Semua', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    var chipRow = document.getElementById('dayChips');
+    chipRow.innerHTML = '';
+    days.forEach(function(d) {
+      var c = el('button', 'chip' + (activeDay === d ? ' active' : ''), d);
+      c.addEventListener('click', function() { activeDay = d; renderSchedule(); });
+      chipRow.appendChild(c);
+    });
+    var grid = document.getElementById('scheduleGrid');
+    grid.innerHTML = '';
+    catalog.filter(function(a) {
+      return activeDay === 'Semua' || a.day === activeDay;
+    }).forEach(function(a) {
+      grid.appendChild(makePosterCard(a, true));
+    });
+  }
+
+  function renderExplore() {
+    var genres = ['Semua', 'Action', 'Fantasy', 'Sports', 'Mystery'];
+    var chipRow = document.getElementById('genreChips');
+    chipRow.innerHTML = '';
+    genres.forEach(function(g) {
+      var c = el('button', 'chip' + (activeGenre === g ? ' active' : ''), g);
+      c.addEventListener('click', function() { activeGenre = g; renderExplore(); });
+      chipRow.appendChild(c);
+    });
+    var q = (document.getElementById('searchInput').value || '').toLowerCase();
+    var grid = document.getElementById('exploreGrid');
+    grid.innerHTML = '';
+    catalog.filter(function(a) {
+      var okG = activeGenre === 'Semua' || a.genre === activeGenre;
+      var okQ = !q || a.title.toLowerCase().indexOf(q) !== -1;
+      return okG && okQ;
+    }).forEach(function(a) {
+      grid.appendChild(makePosterCard(a, false));
+    });
+  }
+
+  function renderLibrary() {
+    var tabRow = document.getElementById('libTabs');
+    tabRow.innerHTML = '';
+    ['Favorit', 'Riwayat'].forEach(function(t) {
+      var c = el('button', 'chip' + (activeLibTab === t ? ' active' : ''), t);
+      c.addEventListener('click', function() { activeLibTab = t; renderLibrary(); });
+      tabRow.appendChild(c);
+    });
+    var wrap = document.getElementById('libContent');
+    wrap.innerHTML = '';
+    var list = activeLibTab === 'Favorit' ? favorites : historyList;
+    if (!list.length) {
+      wrap.appendChild(el('div', 'empty-state', 'Belum ada anime di daftar ' + activeLibTab + '.'));
+    } else {
+      var g = el('div', 'poster-grid');
+      list.forEach(function(a) { g.appendChild(makePosterCard(a, false)); });
+      wrap.appendChild(g);
+    }
+    document.getElementById('profileStats').textContent =
+      favorites.length + ' Favorit tersimpan, ' + historyList.length + ' Riwayat ditonton';
+  }
+
+  function renderCheckin() {
+    var row = document.getElementById('checkinDays');
+    row.innerHTML = '';
+    ['S', 'S', 'R', 'K', 'J', 'S', 'M'].forEach(function(d, i) {
+      row.appendChild(el('span', 'day-dot' + (i < 5 ? ' done' : ''), d));
+    });
+  }
+
+  function openPlayer(anime) {
+    currentModalAnime = anime;
+    document.getElementById('modalTitle').textContent = anime.title;
+    document.getElementById('modalDesc').textContent = anime.desc;
+    document.getElementById('modalFrame').src = YT_BASE + (anime.yt || 'Iwr1aLEDpe4');
+    var exists = favorites.some(function(f) { return f.id === anime.id; });
+    document.getElementById('btnToggleFav').textContent = exists ? 'Hapus dari Favorit' : 'Simpan ke Favorit';
+    document.getElementById('playerModal').classList.add('open');
+
+    historyList = historyList.filter(function(h) { return h.id !== anime.id; });
+    historyList.unshift(anime);
+    if (historyList.length > 10) historyList.pop();
+    localStorage.setItem('anistream_hist', JSON.stringify(historyList));
+    renderContinue();
+    renderLibrary();
+  }
+
+  document.getElementById('btnCloseModal').addEventListener('click', function() {
+    document.getElementById('playerModal').classList.remove('open');
+    document.getElementById('modalFrame').src = '';
   });
 
+  document.getElementById('btnToggleFav').addEventListener('click', function() {
+    if (!currentModalAnime) return;
+    var idx = favorites.findIndex(function(f) { return f.id === currentModalAnime.id; });
+    if (idx === -1) favorites.unshift(currentModalAnime);
+    else favorites.splice(idx, 1);
+    localStorage.setItem('anistream_favs', JSON.stringify(favorites));
+    this.textContent = idx === -1 ? 'Hapus dari Favorit' : 'Simpan ke Favorit';
+    renderLibrary();
+  });
+
+  document.getElementById('searchInput').addEventListener('input', renderExplore);
+
+  function loadAniList() {
+    var query = 'query { Page(perPage: 10) { media(type: ANIME, sort: TRENDING_DESC) { id title { romaji } averageScore status episodes genres description coverImage { large } trailer { id site } } } }';
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: query })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      var list = res && res.data && res.data.Page && res.data.Page.media;
+      if (!list || !list.length) return;
+      var days = ['Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+      catalog = list.map(function(m, i) {
+        var cleanDesc = (m.description || '').replace(/<[^>]*>/g, '');
+        return {
+          id: m.id,
+          title: m.title.romaji,
+          score: m.averageScore ? (m.averageScore / 10).toFixed(2) : 8.0,
+          status: m.status === 'FINISHED' ? 'END' : 'ONGOING',
+          ep: m.episodes ? ('Episode ' + m.episodes) : 'Episode Baru',
+          day: days[i % days.length],
+          genre: (m.genres && m.genres[0]) || 'Action',
+          yt: (m.trailer && m.trailer.site === 'youtube' && m.trailer.id) ? m.trailer.id : 'Iwr1aLEDpe4',
+          cover: (m.coverImage && m.coverImage.large) || '',
+          desc: cleanDesc || 'Anime trending pilihan minggu ini.'
+        };
+      });
+      renderHero();
+      renderContinue();
+      renderHomeSections();
+      renderSchedule();
+      renderExplore();
+    })
+    .catch(function() {});
+  }
+
+  setupNav();
+  renderHero();
+  renderContinue();
+  renderHomeSections();
+  renderSchedule();
+  renderExplore();
+  renderLibrary();
+  renderCheckin();
   loadAniList();
+})();
 </script>
 </body>
-</html>
+  </html>
+  

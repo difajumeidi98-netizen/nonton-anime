@@ -27,7 +27,7 @@
     overflow-x: hidden;
     min-height: 100vh;
   }
-  button, input { font-family: inherit; color: inherit; }
+  button, input, textarea { font-family: inherit; color: inherit; }
   button { border: none; background: none; cursor: pointer; }
   img { display: block; max-width: 100%; }
 
@@ -55,38 +55,52 @@
     width: 100%;
     scroll-snap-align: start;
     scroll-snap-stop: always;
-    padding: 14px 16px 114px;
+    padding: 14px 16px 116px;
     min-height: 100vh;
   }
 
+  /* Header anti-nimpa */
   .top-header {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
   }
-  .user-chip { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
   .avatar-ring {
-    width: 44px; height: 44px; border-radius: 50%;
+    width: 42px; height: 42px; border-radius: 50%;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     padding: 2px; flex-shrink: 0;
   }
   .avatar-inner {
     width: 100%; height: 100%; border-radius: 50%;
     background: var(--surface); display: grid; place-items: center;
-    font-weight: 800; font-size: 14px;
+    font-weight: 800; font-size: 13px;
   }
+  .user-meta { min-width: 0; flex: 1; }
   .user-meta .greet { font-size: 11px; color: var(--muted); }
+  .user-meta .uname-wrap {
+    display: flex; align-items: center; gap: 5px; min-width: 0;
+  }
   .user-meta .uname {
-    font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px;
+    font-size: 14px; font-weight: 700;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .verified-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .verified-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
   .header-actions {
-    display: flex; align-items: center; gap: 4px;
+    display: flex; align-items: center; gap: 2px; flex-shrink: 0;
     background: var(--surface); border: 1px solid var(--line);
-    border-radius: 999px; padding: 5px 7px;
+    border-radius: 999px; padding: 4px 6px;
   }
   .icon-btn {
-    width: 32px; height: 32px; border-radius: 50%;
+    width: 30px; height: 30px; border-radius: 50%;
     display: grid; place-items: center; color: var(--accent-2);
     transition: background 0.2s var(--ease), transform 0.2s var(--ease);
   }
@@ -122,7 +136,7 @@
   .dot.active { width: 20px; background: var(--accent); }
 
   .ticker-card {
-    display: flex; align-items: center; gap: 10px;
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
     background: var(--surface); border: 1px solid var(--line);
     border-radius: 16px; padding: 10px 14px; margin-bottom: 20px;
   }
@@ -134,6 +148,7 @@
   .sec-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
   .sec-dot.green { background: var(--green); }
   .sec-dot.blue { background: var(--accent-2); }
+  .sec-dot.gold { background: var(--gold); }
   .sec-link { font-size: 12px; color: var(--muted); font-weight: 600; }
 
   .h-scroll {
@@ -157,6 +172,7 @@
   .cont-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .poster-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+  .poster-grid.compact { gap: 8px; }
   .poster-card {
     position: relative; border-radius: 16px; overflow: hidden;
     background: var(--surface); border: 1px solid var(--line); text-align: left;
@@ -164,6 +180,7 @@
   }
   .poster-card:active { transform: scale(0.97); }
   .poster-card img { width: 100%; height: 196px; object-fit: cover; }
+  .poster-grid.compact .poster-card img { height: 164px; }
   .badge-tr {
     position: absolute; top: 8px; right: 8px;
     background: rgba(11,17,23,0.82); color: #fde68a; font-size: 11px; font-weight: 700;
@@ -188,6 +205,21 @@
   .rank-num { font-size: 38px; font-weight: 900; line-height: 0.9; color: var(--accent-2); flex-shrink: 0; }
   .rank-name { font-size: 13px; font-weight: 700; line-height: 1.25; margin-top: 4px; }
 
+  /* Top Rated Leaderboard Card */
+  .leader-box {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 18px; padding: 12px; margin-bottom: 22px;
+  }
+  .leader-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; text-align: left; padding: 8px 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .leader-item:last-child { border-bottom: none; }
+  .leader-pos { width: 24px; font-weight: 900; color: var(--gold); font-size: 14px; }
+  .leader-title { flex: 1; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .leader-score { font-size: 12px; font-weight: 800; color: var(--accent); }
+
   .chip-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-bottom: 12px; padding-bottom: 2px; }
   .chip-row::-webkit-scrollbar { display: none; }
   .chip {
@@ -196,14 +228,15 @@
   }
   .chip.active { background: var(--accent); color: #041513; border-color: transparent; }
 
-  .filter-bar { display: flex; gap: 8px; margin-bottom: 12px; }
-  .search-box, .select-box, .input-sm {
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+  .search-box, .select-box, .input-sm, .note-area {
     background: var(--surface); border: 1px solid var(--line); border-radius: 13px;
     padding: 11px 13px; color: var(--text); font-size: 13px; outline: none;
   }
   .search-box { width: 100%; margin-bottom: 10px; }
   .select-box { flex: 1; }
-  .search-box:focus, .select-box:focus, .input-sm:focus { border-color: var(--accent); }
+  .note-area { width: 100%; min-height: 68px; resize: vertical; margin-top: 8px; }
+  .search-box:focus, .select-box:focus, .input-sm:focus, .note-area:focus { border-color: var(--accent); }
 
   .profile-hero {
     display: flex; align-items: center; gap: 14px;
@@ -218,6 +251,13 @@
   .stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 15px; margin-bottom: 12px; }
   .xp-bar { width: 100%; height: 7px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: 10px; }
   .xp-fill { height: 100%; width: 20%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.35s var(--ease); }
+
+  .badge-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .badge-chip {
+    font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 99px;
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
+  }
+  .badge-chip.unlocked { background: var(--accent-soft); color: #5eead4; border-color: rgba(20,184,166,0.4); }
 
   .checkin-card { background: linear-gradient(135deg, #0f766e, #0369a1); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
   .days-row { display: flex; justify-content: space-between; margin-top: 12px; }
@@ -258,8 +298,8 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
-  </head>
-  <body>
+</head>
+<body>
 <div class="toast" id="toastBox"></div>
 <div class="app-shell">
   <main class="app-pager" id="appPager">
@@ -269,7 +309,10 @@
           <div class="avatar-ring"><div class="avatar-inner" id="hdrAvatar">AS</div></div>
           <div class="user-meta">
             <div class="greet">Selamat Pagi</div>
-            <div class="uname"><span id="hdrName">Penonton Anime</span><span class="verified-dot"></span></div>
+            <div class="uname-wrap">
+              <span class="uname" id="hdrName">Penonton Anime</span>
+              <span class="verified-dot"></span>
+            </div>
           </div>
         </div>
         <div class="header-actions">
@@ -285,10 +328,10 @@
         <div class="dots-row" id="heroDots"></div>
       </div>
 
-      <div class="ticker-card">
-        <span class="ticker-badge">Live Update</span>
-        <span class="ticker-text" id="tickerText">Tema Teal Slate aktif - geser kanan/kiri untuk pindah tab</span>
-      </div>
+      <button class="ticker-card" id="tickerBtn" type="button">
+        <span class="ticker-badge" id="sourceBadge">Lokal</span>
+        <span class="ticker-text" id="tickerText">Ketuk untuk ganti info atau tips AniStream</span>
+      </button>
 
       <div class="sec-head">
         <div class="sec-title"><span class="sec-dot green"></span>Lanjutkan Nonton</div>
@@ -306,6 +349,11 @@
         <div class="sec-title"><span class="sec-dot blue"></span>Paling Ramai Dibahas</div>
       </div>
       <div class="h-scroll" id="rankingRow"></div>
+
+      <div class="sec-head">
+        <div class="sec-title"><span class="sec-dot gold"></span>Leaderboard Rating Top 5</div>
+      </div>
+      <div class="leader-box" id="leaderBox"></div>
     </section>
 
     <section class="tab-page" id="pageSchedule">
@@ -315,7 +363,10 @@
     </section>
 
     <section class="tab-page" id="pageExplore">
-      <div class="sec-head"><div class="sec-title"><span class="sec-dot blue"></span>Eksplor Katalog</div></div>
+      <div class="sec-head">
+        <div class="sec-title"><span class="sec-dot blue"></span>Eksplor Katalog</div>
+        <button class="sec-link" id="btnDensity">Grid Nyaman</button>
+      </div>
       <input type="text" class="search-box" id="searchInput" placeholder="Cari judul anime...">
       <div class="filter-bar">
         <select class="select-box" id="statusSelect">
@@ -323,16 +374,22 @@
           <option value="ONGOING">ONGOING</option>
           <option value="END">END</option>
         </select>
+        <select class="select-box" id="scoreSelect">
+          <option value="0">Semua Skor</option>
+          <option value="7">7.0+</option>
+          <option value="8">8.0+</option>
+          <option value="8.5">8.5+</option>
+        </select>
         <select class="select-box" id="sortSelect">
-          <option value="TREND">Urutan: Trending</option>
-          <option value="SCORE">Rating Tertinggi</option>
-          <option value="TITLE">Judul A-Z</option>
+          <option value="TREND">Trending</option>
+          <option value="SCORE">Rating</option>
+          <option value="TITLE">A-Z</option>
         </select>
       </div>
       <div class="chip-row" id="genreChips"></div>
       <div class="poster-grid" id="exploreGrid"></div>
         </section>
-            <section class="tab-page" id="pageLibrary">
+      <section class="tab-page" id="pageLibrary">
       <div class="sec-head"><div class="sec-title"><span class="sec-dot green"></span>Favorit &amp; Riwayat</div></div>
       <div class="chip-row" id="libTabs"></div>
       <div id="libContent"></div>
@@ -356,6 +413,17 @@
         <div style="font-size:20px;font-weight:800;margin-top:4px;" id="profLevel">Level 1 - Penonton Aktif</div>
         <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="profileStats">0 EXP</div>
         <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+        <div class="badge-wrap" id="badgeWrap"></div>
+      </div>
+
+      <div class="stat-card">
+        <div style="font-size:13px;font-weight:700;">Target Mingguan Menonton</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px;" id="goalText">0 / 5 tontonan</div>
+        <div class="xp-bar"><div class="xp-fill" id="goalFill"></div></div>
+        <div class="btn-row">
+          <input type="number" class="input-sm" id="goalInput" min="1" max="50" placeholder="Target" style="width:90px;">
+          <button class="btn-ghost" id="btnSaveGoal">Atur Target</button>
+        </div>
       </div>
 
       <div class="checkin-card">
@@ -393,14 +461,24 @@
       </div>
       <iframe class="player-frame" id="modalFrame" allowfullscreen allow="autoplay; encrypted-media"></iframe>
       <div id="modalMeta">
-        <div style="font-size:12px;color:var(--accent);font-weight:700;" id="modalEpLabel">Episode 1</div>
+        <div class="modal-head">
+          <div style="font-size:12px;color:var(--accent);font-weight:700;" id="modalEpLabel">Episode 1</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-ghost" id="btnNextEp">Ep Berikutnya</button>
+            <button class="btn-ghost" id="btnShareAnime">Salin Info</button>
+          </div>
+        </div>
         <div class="ep-grid" id="epList"></div>
         <div id="modalDesc" style="font-size:13px;color:var(--muted);line-height:1.5;"></div>
-        <button class="btn-pill" id="btnToggleFav" style="margin-top:10px;">Simpan ke Favorit</button>
+        <textarea class="note-area" id="noteInput" placeholder="Tulis catatan atau review pribadi untuk anime ini..."></textarea>
+        <div class="btn-row">
+          <button class="btn-pill" id="btnSaveNote">Simpan Catatan</button>
+          <button class="btn-ghost" id="btnToggleFav">Simpan ke Favorit</button>
+        </div>
       </div>
     </div>
   </div>
-          </div>
+  </div>
   <script>
 (function() {
   var YT_DOMAIN = ['www', 'youtube', 'com'].join('.');
@@ -423,13 +501,24 @@
   var checkinDays = JSON.parse(localStorage.getItem('as_checkin') || '[1,1,1,1,1,0,0]');
   var expPoints = parseInt(localStorage.getItem('as_exp') || '120', 10);
   var profile = JSON.parse(localStorage.getItem('as_prof') || '{"name":"AniStream Member","handle":"@anistream"}');
+  var notesMap = JSON.parse(localStorage.getItem('as_notes') || '{}');
+  var weeklyGoal = parseInt(localStorage.getItem('as_goal') || '5', 10);
 
   var activeGenre = 'Semua';
   var activeDay = 'Semua';
   var activeLibTab = 'Favorit';
+  var compactGrid = false;
+  var tickerIdx = 0;
   var currentModalAnime = null;
   var currentEp = 1;
   var autoSlideTimer = null;
+
+  var tickerNotes = [
+    'Ketuk untuk ganti info atau tips AniStream',
+    'Geser kiri atau kanan di halaman utama untuk pindah tab',
+    'Gunakan tombol Bioskop di player untuk fokus ke layar',
+    'Cek-in harian dan buka lencana pencapaian di Profil'
+  ];
 
   var pager = document.getElementById('appPager');
   var bottomNav = document.getElementById('bottomNav');
@@ -531,6 +620,19 @@
       }
     });
 
+    document.getElementById('tickerBtn').addEventListener('click', function() {
+      tickerIdx = (tickerIdx + 1) % tickerNotes.length;
+      document.getElementById('tickerText').textContent = tickerNotes[tickerIdx];
+    });
+
+    document.getElementById('btnDensity').addEventListener('click', function() {
+      compactGrid = !compactGrid;
+      this.textContent = compactGrid ? 'Grid Normal' : 'Grid Nyaman';
+      var g = document.getElementById('exploreGrid');
+      if (compactGrid) g.classList.add('compact');
+      else g.classList.remove('compact');
+    });
+
     document.getElementById('btnQuickFav').addEventListener('click', function() { activeLibTab = 'Favorit'; renderLibrary(); goToTab(3); });
     document.getElementById('btnQuickSearch').addEventListener('click', function() { goToTab(2); });
     document.getElementById('linkHistory').addEventListener('click', function() { activeLibTab = 'Riwayat'; renderLibrary(); goToTab(3); });
@@ -629,6 +731,18 @@
       card.addEventListener('click', function() { openPlayer(a, 1); });
       rank.appendChild(card);
     });
+
+    var box = document.getElementById('leaderBox');
+    box.innerHTML = '';
+    var top5 = catalog.slice().sort(function(a, b) { return parseFloat(b.score) - parseFloat(a.score); }).slice(0, 5);
+    top5.forEach(function(a, idx) {
+      var row = el('button', 'leader-item');
+      row.appendChild(el('span', 'leader-pos', '#' + (idx + 1)));
+      row.appendChild(el('span', 'leader-title', a.title));
+      row.appendChild(el('span', 'leader-score', String(a.score)));
+      row.addEventListener('click', function() { openPlayer(a, 1); });
+      box.appendChild(row);
+    });
   }
 
   function renderSchedule() {
@@ -647,7 +761,7 @@
   }
 
   function renderExplore() {
-    var genres = ['Semua', 'Action', 'Fantasy', 'Sports', 'Mystery', 'Adventure'];
+    var genres = ['Semua', 'Action', 'Fantasy', 'Sports', 'Mystery', 'Supernatural'];
     var chipRow = document.getElementById('genreChips');
     chipRow.innerHTML = '';
     genres.forEach(function(g) {
@@ -657,11 +771,13 @@
     });
     var q = (document.getElementById('searchInput').value || '').toLowerCase();
     var st = document.getElementById('statusSelect').value;
+    var minScore = parseFloat(document.getElementById('scoreSelect').value || '0');
     var sort = document.getElementById('sortSelect').value;
 
     var list = catalog.filter(function(a) {
       return (activeGenre === 'Semua' || a.genre === activeGenre) &&
              (st === 'ALL' || a.status === st) &&
+             (parseFloat(a.score) >= minScore) &&
              (!q || a.title.toLowerCase().indexOf(q) !== -1);
     });
 
@@ -693,6 +809,20 @@
     }
   }
 
+  function renderBadges() {
+    var bw = document.getElementById('badgeWrap');
+    bw.innerHTML = '';
+    var badges = [
+      { name: 'Pemula', ok: expPoints >= 100 },
+      { name: 'Kolektor', ok: favorites.length >= 2 },
+      { name: 'Maraton', ok: historyList.length >= 3 },
+      { name: 'Level 3+', ok: Math.floor(expPoints / 100) + 1 >= 3 }
+    ];
+    badges.forEach(function(b) {
+      bw.appendChild(el('span', 'badge-chip' + (b.ok ? ' unlocked' : ''), b.name));
+    });
+  }
+
   function renderProfile() {
     var initials = (profile.name || 'AS').slice(0, 2).toUpperCase();
     document.getElementById('hdrAvatar').textContent = initials;
@@ -702,12 +832,18 @@
     document.getElementById('profHandle').textContent = profile.handle;
     document.getElementById('editNameInput').value = profile.name;
     document.getElementById('editHandleInput').value = profile.handle;
+    document.getElementById('goalInput').value = String(weeklyGoal);
 
     var lv = Math.floor(expPoints / 100) + 1;
     var pct = expPoints % 100;
     document.getElementById('profLevel').textContent = 'Level ' + lv + ' - Penonton Aktif';
     document.getElementById('profileStats').textContent = expPoints + ' EXP - ' + favorites.length + ' Favorit - ' + historyList.length + ' Riwayat';
     document.getElementById('xpFill').style.width = pct + '%';
+
+    var watched = historyList.length;
+    var goalPct = Math.min(100, Math.round((watched / Math.max(1, weeklyGoal)) * 100));
+    document.getElementById('goalText').textContent = watched + ' / ' + weeklyGoal + ' tontonan';
+    document.getElementById('goalFill').style.width = goalPct + '%';
 
     var labels = ['S', 'S', 'R', 'K', 'J', 'S', 'M'];
     var row = document.getElementById('checkinDays');
@@ -727,6 +863,7 @@
       row.appendChild(dot);
     });
     document.getElementById('checkinLabel').textContent = 'Tercapai ' + doneCount + '/7 hari minggu ini';
+    renderBadges();
   }
     function renderEpisodes(anime) {
     var box = document.getElementById('epList');
@@ -769,6 +906,7 @@
     document.getElementById('modalDesc').textContent = anime.desc;
     document.getElementById('modalFrame').src = YT_BASE + (anime.yt || 'Iwr1aLEDpe4');
     document.getElementById('modalMeta').classList.remove('cinema-hide');
+    document.getElementById('noteInput').value = notesMap[String(anime.id)] || '';
     var exists = favorites.some(function(f) { return f.id === anime.id; });
     document.getElementById('btnToggleFav').textContent = exists ? 'Hapus dari Favorit' : 'Simpan ke Favorit';
     renderEpisodes(anime);
@@ -776,6 +914,43 @@
     saveHistory(anime, currentEp);
     addExp(10);
   }
+
+  document.getElementById('btnNextEp').addEventListener('click', function() {
+    if (!currentModalAnime) return;
+    var maxEp = Math.min(currentModalAnime.episodes || 12, 12);
+    var nextEp = currentEp < maxEp ? currentEp + 1 : 1;
+    currentEp = nextEp;
+    document.getElementById('modalEpLabel').textContent = 'Episode ' + nextEp;
+    document.getElementById('modalFrame').src = YT_BASE + (currentModalAnime.yt || 'Iwr1aLEDpe4');
+    saveHistory(currentModalAnime, nextEp);
+    renderEpisodes(currentModalAnime);
+    showToast('Pindah ke Episode ' + nextEp);
+  });
+
+  document.getElementById('btnShareAnime').addEventListener('click', function() {
+    if (!currentModalAnime) return;
+    var info = currentModalAnime.title + ' - Skor ' + currentModalAnime.score + ' - ' + currentModalAnime.genre;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(info).catch(function() {});
+    }
+    showToast('Info disalin: ' + currentModalAnime.title);
+  });
+
+  document.getElementById('btnSaveNote').addEventListener('click', function() {
+    if (!currentModalAnime) return;
+    var txt = (document.getElementById('noteInput').value || '').trim();
+    notesMap[String(currentModalAnime.id)] = txt;
+    localStorage.setItem('as_notes', JSON.stringify(notesMap));
+    showToast('Catatan anime disimpan');
+  });
+
+  document.getElementById('btnSaveGoal').addEventListener('click', function() {
+    var val = parseInt(document.getElementById('goalInput').value || '5', 10);
+    weeklyGoal = Math.max(1, Math.min(50, isNaN(val) ? 5 : val));
+    localStorage.setItem('as_goal', String(weeklyGoal));
+    renderProfile();
+    showToast('Target mingguan: ' + weeklyGoal);
+  });
 
   document.getElementById('btnCinema').addEventListener('click', function() {
     document.getElementById('modalMeta').classList.toggle('cinema-hide');
@@ -816,7 +991,7 @@
 
   document.getElementById('btnResetAll').addEventListener('click', function() {
     localStorage.clear();
-    favorites = []; historyList = []; checkinDays = [0,0,0,0,0,0,0]; expPoints = 0;
+    favorites = []; historyList = []; checkinDays = [0,0,0,0,0,0,0]; expPoints = 0; notesMap = {}; weeklyGoal = 5;
     profile = { name: 'AniStream Member', handle: '@anistream' };
     renderContinue(); renderLibrary(); renderProfile();
     showToast('Semua data lokal direset');
@@ -824,6 +999,7 @@
 
   document.getElementById('searchInput').addEventListener('input', renderExplore);
   document.getElementById('statusSelect').addEventListener('change', renderExplore);
+  document.getElementById('scoreSelect').addEventListener('change', renderExplore);
   document.getElementById('sortSelect').addEventListener('change', renderExplore);
 
   function loadAniList() {
@@ -837,6 +1013,7 @@
     .then(function(res) {
       var list = res && res.data && res.data.Page && res.data.Page.media;
       if (!list || !list.length) return;
+      document.getElementById('sourceBadge').textContent = 'AniList';
       var days = ['Kamis', 'Jumat', 'Sabtu', 'Minggu'];
       catalog = list.map(function(m, i) {
         var cleanDesc = (m.description || '').replace(/<[^>]*>/g, '');

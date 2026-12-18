@@ -55,8 +55,10 @@
 </div>
 
 <script>
-  const API_BASE = ['https:/', 'api.jikan.moe', 'v4'].join('/');
-  const YT_DEFAULT = ['https:/', 'https://youtube.com', 'embed', 'videoseries?list=PLPanbgyToztb5c_k6F_yN-P7wX9yB3G3C'].join('/');
+  const domainApi = 'api.jikan.moe';
+  const domainYt = 'https://youtube.com';
+  const API_BASE = window.location.protocol + '//' + domainApi + '/v4';
+  const YT_DEFAULT = window.location.protocol + '//' + domainYt + '/embed/videoseries?list=PLPanbgyToztb5c_k6F_yN-P7wX9yB3G3C';
 
   const grid = document.getElementById('animeGrid');
   const player = document.getElementById('videoPlayer');
